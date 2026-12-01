@@ -40,6 +40,15 @@ export const TOOLS: Tool[] = [
     Component: lazy(() => import('./countdown/Countdown.tsx')),
   },
   {
+    id: 'week',
+    category: 'time',
+    title: 'Progression de la semaine',
+    description: 'La part de la semaine déjà écoulée, en ne comptant que les heures entre le lever et le coucher, sur 7 jours ou du lundi au vendredi.',
+    orientation: 'portrait',
+    path: '/week',
+    Component: lazy(() => import('./week/Week.tsx')),
+  },
+  {
     id: 'chrono',
     category: 'time',
     title: 'Chronomètre',

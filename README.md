@@ -10,6 +10,7 @@ téléphone, et accessible seul à sa propre adresse.
 | Catégorie | Outil | Dossier | Page seule |
 |---|---|---|---|
 | Temps | Décompte perpétuel | `src/tools/countdown` | [brialon.com/to/15](https://brialon.com/to/15) (`/to/30`, `/to/60`…) |
+| Temps | Progression de la semaine | `src/tools/week` | [brialon.com/week](https://brialon.com/week) (`/week/<jours>/<lever>/<coucher>`, ex. `/week/5/8/22`) |
 | Temps | Chronomètre | `src/tools/chrono` | [brialon.com/chrono](https://brialon.com/chrono) |
 | Temps | Déclinaison solaire | `src/tools/declination` | [brialon.com/declination](https://brialon.com/declination) |
 | Temps | Détecteur d'arrière-plan | `src/tools/detector` | [brialon.com/detector](https://brialon.com/detector) |

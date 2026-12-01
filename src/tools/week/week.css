@@ -1,0 +1,103 @@
+/* En page seule, l'outil prend tout l'écran et non une largeur de téléphone, comme un affichage mural */
+#root > .app.week { max-width: none; }
+.week { position: relative; height: 100%; }
+.week .stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6cqh;
+}
+
+.week .settings { position: absolute; top: max(10px, 3cqmin); right: max(10px, 3cqmin); padding: 0.55em; }
+.week .settings svg {
+  width: 1.2em;
+  height: 1.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+/* Le pourcentage tient sur la largeur d'un téléphone et reste raisonnable sur un écran large */
+.week .percent {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: min(22cqw, 19cqh);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--brand);
+}
+
+.week .track {
+  position: relative;
+  width: 100%;
+  max-width: 1400px;
+  height: clamp(24px, 7cqh, 80px);
+  border-radius: clamp(12px, 3.5cqh, 40px);
+  overflow: hidden;
+}
+/* Segments et remplissage ont la forme de la piste : arrondis aux deux bouts */
+.week .day, .week .fill { position: absolute; inset-block: 0; left: 0; border-radius: inherit; }
+/* Bleus de plus en plus pâles au fil des jours (--strength, de 1 au lundi à 0,3 au dernier jour), assombris
+   d'un cran dans les deux thèmes */
+.week .day {
+  background: oklch(from color-mix(in srgb, var(--line-strong) calc(var(--strength) * 100%), var(--brand-wash))
+                    calc(l - 0.08) c h);
+}
+.week .fill { z-index: 10; background: var(--brand); transition: width 0.3s linear; }
+
+/* Modale des paramètres, contenue dans l'outil : elle ne déborde pas du cadre de la page Artisanat (comme Diskr) */
+.week .veil {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: max(10px, 3cqmin);
+  background: color-mix(in srgb, var(--ground) 70%, transparent);
+}
+.week .dialog {
+  width: min(100%, 24em);
+  max-height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  padding: 1.1em;
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 16px 36px -18px rgba(0, 50, 97, .55);
+}
+.week .dialog > * { flex: none; }
+.week .dialog:focus { outline: none; }
+.week .title { font-family: var(--display); font-weight: 600; font-size: 1.2em; line-height: 1.2; color: var(--brand-deep); }
+.week .choice { display: flex; align-items: center; justify-content: space-between; gap: 0.6em; }
+.week .name { font-weight: 500; }
+.week .choice .segmented { width: 12em; }
+.week select {
+  width: 12em;
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 0.9em;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 0.4em 0.6em;
+  cursor: pointer;
+}
+.week select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.week .summary { display: grid; font-size: 0.85em; color: var(--muted); }
+/* Les phrases possibles se superposent dans une même case, seule celle qui s'applique est visible : la ligne
+   garde la hauteur de la plus longue, même vide */
+.week .notes { display: grid; }
+.week .notes > span { grid-area: 1 / 1; }
+.week .notes .hidden { visibility: hidden; }
+.week .buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5em; padding-top: 0.3em; }
+.week .buttons .button { padding: 0.45em 0.9em; }
+.week .reset { margin-right: auto; }

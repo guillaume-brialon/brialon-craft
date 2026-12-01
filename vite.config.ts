@@ -11,7 +11,7 @@ const SITE = resolve(ROOT, process.env.SITE_DIR ?? '../brialon.com/www')
 const SITE_ASSETS = resolve(SITE, 'assets')
 
 // Un outil = un dossier de src/tools/ et une page seule du même nom
-const TOOLS = ['countdown', 'quordle', 'chrono', 'coffee', 'footprint', 'scrambler', 'facts', 'detector', 'diskr', 'declination', 'piet', 'festival']
+const TOOLS = ['countdown', 'quordle', 'chrono', 'coffee', 'footprint', 'scrambler', 'facts', 'detector', 'diskr', 'declination', 'piet', 'festival', 'week']
 
 const TYPES: Record<string, string> = {
   '.css': 'text/css',
@@ -37,12 +37,14 @@ const siteAssets = (): Plugin => {
       handler: html => html.replaceAll(`${BASE}assets/`, '/assets/'),
     },
     configureServer(server) {
-      // Adresses des pages seules, comme les réécrit le .htaccess du site : /<outil> et /to/<minutes>
+      // Adresses des pages seules, comme les réécrit le .htaccess du site : /<outil>, /to/<minutes>
+      // et /week/<jours>/<lever>/<coucher>
       server.middlewares.use((req, _res, next) => {
         const [path, query = ''] = (req.url ?? '').split(/(?=\?)/)
         const tool = /^\/([a-z-]+)\/?$/.exec(path)?.[1]
         if (tool && TOOLS.includes(tool)) req.url = `${BASE}${tool}/index.html${query}`
         else if (/^\/to(\/\d+)?\/?$/.test(path)) req.url = `${BASE}countdown/index.html${query}`
+        else if (/^\/week(\/\d+){3}\/?$/.test(path)) req.url = `${BASE}week/index.html${query}`
         next()
       })
       server.middlewares.use('/assets', (req, res, next) => {
