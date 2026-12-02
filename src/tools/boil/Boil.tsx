@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useRef, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import type { ToolProps } from '../registry.ts'
 import { usePeriodicTimestamp } from '../../shared/clock.ts'
@@ -7,6 +7,7 @@ import {
   BOILING, DEFAULTS, heatingDuration, MIN_VOLUME, normalize, tapTemperature, waterTemperature, type Settings,
 } from './water.ts'
 import { formatClock, formatLatitude, formatLitres, formatWatts } from './format.ts'
+import { startHeating, type Heating } from './heating.ts'
 import SettingsDialog from './SettingsDialog.tsx'
 import './boil.css'
 
@@ -71,9 +72,32 @@ const Boil = ({ standalone }: ToolProps) => {
   const ratio = elapsed / duration
   const temperature = Math.round(waterTemperature(start, ratio))
 
+  // Écran allumé et bip de l'ébullition, menés par les clics et le curseur, seuls à changer l'heure d'ébullition
+  const heating = useRef<Heating>(null)
+  // Fermer l'outil (cadre de la page Artisanat) arrête la chauffe : nettoyage du ref, stable d'un rendu à l'autre
+  const stopOnUnmount = useCallback(() => () => heating.current?.stop(), [])
+
+  /** Heure d'ébullition d'une chauffe partie à `at` avec `litres` d'eau */
+  const boilsAt = (at: number, litres: number) => {
+    return at + heatingDuration(litres, settings.power, tapTemperature(new Date(at), settings.latitude))
+  }
+
   const toggle = () => {
-    setStartedAt(running ? null : Date.now())
+    heating.current?.stop()
+    heating.current = null
+    if (running) {
+      setStartedAt(null)
+    } else {
+      const at = Date.now()
+      heating.current = startHeating(boilsAt(at, volume))
+      setStartedAt(at)
+    }
     setBoiling(false)
+  }
+
+  const changeVolume = (litres: number) => {
+    setVolume(litres)
+    if (startedAt !== null) heating.current?.reschedule(boilsAt(startedAt, litres))
   }
 
   const close = () => {
@@ -90,7 +114,7 @@ const Boil = ({ standalone }: ToolProps) => {
   }
 
   return (
-    <div className="app boil" style={{ '--heat': ratio } as CSSProperties}>
+    <div ref={stopOnUnmount} className="app boil" style={{ '--heat': ratio } as CSSProperties}>
       {/* Page seule : l'onglet du navigateur suit la chauffe */}
       {standalone && running && <title>{boiling ? 'L\'eau bout' : `${temperature} °C · eau qui chauffe`}</title>}
       <div className="stage" inert={open}>
@@ -109,7 +133,7 @@ const Boil = ({ standalone }: ToolProps) => {
           <span className="name">Volume</span>
           <output>{formatLitres(volume)}</output>
           <input type="range" min={MIN_VOLUME} max={settings.capacity} step={VOLUME_STEP} value={volume}
-                 onChange={event => setVolume(Number(event.target.value))}/>
+                 onChange={event => changeVolume(Number(event.target.value))}/>
         </label>
         <dl className="recap">
           <div><dt>Départ</dt><dd>{Math.round(start)} °C</dd></div>
