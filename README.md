@@ -12,6 +12,7 @@ téléphone, et accessible seul à sa propre adresse.
 | Temps | Décompte perpétuel | `src/tools/countdown` | [brialon.com/to/15](https://brialon.com/to/15) (`/to/30`, `/to/60`…) |
 | Temps | Progression de la semaine | `src/tools/week` | [brialon.com/week](https://brialon.com/week) (`/week/<jours>/<lever>/<coucher>`, ex. `/week/5/8/22`) |
 | Temps | Chronomètre | `src/tools/chrono` | [brialon.com/chrono](https://brialon.com/chrono) |
+| Temps | Chronomètre à température | `src/tools/boil` | [brialon.com/boil](https://brialon.com/boil) (`/boil/<puissance>/<volume max>/<latitude>`, ex. `/boil/2000/1.5/48.9`) |
 | Temps | Déclinaison solaire | `src/tools/declination` | [brialon.com/declination](https://brialon.com/declination) |
 | Temps | Détecteur d'arrière-plan | `src/tools/detector` | [brialon.com/detector](https://brialon.com/detector) |
 | Mots | Aide au Quordle | `src/tools/quordle` | [brialon.com/quordle](https://brialon.com/quordle) |

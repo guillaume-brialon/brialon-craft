@@ -14,12 +14,13 @@ const createClock = (schedule: (tick: () => void) => Stop) => {
   }
 }
 
-/** Horodatage rafraîchi toutes les `rateMs` millisecondes */
-export const usePeriodicTimestamp = (rateMs: number): number => {
+/** Horodatage rafraîchi toutes les `rateMs` millisecondes tant que `active` est vrai, figé sinon */
+export const usePeriodicTimestamp = (rateMs: number, active = true): number => {
   const clock = useMemo(() => createClock(tick => {
+    if (!active) return () => {}
     const id = setInterval(tick, rateMs)
     return () => clearInterval(id)
-  }), [rateMs])
+  }), [rateMs, active])
   return useSyncExternalStore(clock.subscribe, clock.getSnapshot)
 }
 

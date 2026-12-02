@@ -34,38 +34,9 @@
 .diskr .tone-2 { fill: var(--brand-soft); }
 .diskr .tone-3 { fill: var(--line-strong); }
 
-/* Modale des paramètres, contenue dans l'outil : elle ne déborde pas du cadre de la page Artisanat */
-.diskr .veil {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: max(10px, 3cqmin);
-  background: color-mix(in srgb, var(--ground) 70%, transparent);
-}
-.diskr .dialog {
-  width: min(100%, 24em);
-  max-height: 100%;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75em;
-  padding: 1.1em;
-  background: var(--surface);
-  border: 2px solid var(--line-strong);
-  border-radius: var(--radius);
-  box-shadow: 0 16px 36px -18px rgba(0, 50, 97, .55);
-}
-/* Dans un cadre trop bas, la modale défile au lieu d'écraser ses lignes */
-.diskr .dialog > * { flex: none; }
-.diskr .dialog:focus { outline: none; }
-.diskr .title { font-family: var(--display); font-weight: 600; font-size: 1.2em; line-height: 1.2; color: var(--brand-deep); }
-.diskr .range { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 0.6em; }
-.diskr .name { font-weight: 500; }
-.diskr .range output { font-family: var(--mono); font-size: 0.85em; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* Curseurs du minimum et du maximum : deux champs superposés sur la même piste. Seuls leurs boutons reçoivent
    le pointeur, sinon le champ du dessus masquerait l'autre ; la piste et sa partie colorée sont dessinées dessous. */
-.diskr .slider { --thumb: 1.2em; position: relative; grid-column: 1 / -1; height: 1.7em; }
+.diskr .slider { --thumb: 1.2em; position: relative; height: 1.7em; }
 .diskr .slider::before, .diskr .slider::after {
   content: "";
   position: absolute;
@@ -121,6 +92,3 @@
 .diskr .slider input:focus-visible::-moz-range-thumb { outline: 2px solid var(--focus); outline-offset: 2px; }
 .diskr .option { display: flex; align-items: center; gap: 0.6em; cursor: pointer; }
 .diskr .option input { flex: none; width: 1.1em; height: 1.1em; margin: 0; accent-color: var(--brand); }
-.diskr .choice { display: flex; align-items: center; justify-content: space-between; gap: 0.6em; }
-.diskr .buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5em; padding-top: 0.3em; }
-.diskr .reset { margin-right: auto; }

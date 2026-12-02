@@ -1,0 +1,96 @@
+/* --heat (de 0 à 1, posé par Boil.tsx) fait passer la température du bleu du site à l'orangé de l'eau qui bout,
+   une teinte lisible sur les deux thèmes */
+.boil {
+  --hot: oklch(0.66 0.19 40);
+  position: relative;
+  height: 100%;
+  text-align: center;
+}
+/* En page seule, l'outil prend toute la largeur, pour que la roue dentée soit dans le coin de l'écran comme pour
+   les autres outils ; son contenu garde une largeur de téléphone */
+#root > .app.boil { max-width: none; }
+.boil .stage {
+  flex: 1;
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: max(12px, 4cqmin);
+}
+
+.boil .label {
+  font-family: var(--mono);
+  font-size: 0.8em;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand-soft);
+}
+.boil .temperature {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 3.8em;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: color-mix(in oklch, var(--hot) calc(var(--heat) * 100%), var(--brand));
+}
+/* Espace fine avant l'unité : une espace de la fonte à chasse fixe serait aussi large qu'un chiffre */
+.boil .temperature .unit { margin-left: 0.12em; }
+
+/* Le dégradé couvre toute la piste ; la part restante est masquée depuis la droite */
+.boil .track {
+  position: relative;
+  width: 100%;
+  height: 0.7em;
+  border-radius: 0.35em;
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--brand), var(--hot));
+}
+.boil .rest {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  background: var(--brand-wash);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: width 0.25s linear;
+}
+
+.boil .timer { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); }
+
+/* Curseur du volume : nom et valeur sur une ligne, le curseur dessous */
+.boil .volume {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0.2em 0.6em;
+  text-align: left;
+}
+.boil .volume input { grid-column: 1 / -1; margin: 0; }
+.boil .volume output { font-family: var(--mono); font-size: 0.9em; font-variant-numeric: tabular-nums; color: var(--brand-deep); }
+.boil .volume:has(input:disabled) { opacity: 0.6; }
+
+/* Rappel des paramètres : nom à gauche, valeur à droite, comme le volume au-dessus */
+.boil .recap {
+  width: 100%;
+  margin: 0;
+  display: grid;
+  gap: 0.15em;
+  padding: 0.5em 0.75em;
+  font-size: 0.85em;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.boil .recap > div { display: flex; justify-content: space-between; gap: 0.6em; }
+.boil .recap dt { color: var(--muted); }
+.boil .recap dd { margin: 0; font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+/* Ligne de l'ébullition, gardée vide jusque-là pour que rien ne bouge */
+.boil .end { min-height: 1.5em; font-weight: 600; color: var(--hot); }
+.boil .start { min-width: 12em; }
+.boil .name { font-weight: 500; }
+

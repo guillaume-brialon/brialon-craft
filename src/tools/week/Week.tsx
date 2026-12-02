@@ -4,7 +4,7 @@ import type { ToolProps } from '../registry.ts'
 import { usePeriodicTimestamp } from '../../shared/clock.ts'
 import { DEFAULTS, normalize, progress, type Settings } from './progress.ts'
 import Bar from './Bar.tsx'
-import GearIcon from './GearIcon.tsx'
+import SettingsButton from '../../shared/SettingsButton.tsx'
 import SettingsDialog from './SettingsDialog.tsx'
 import './week.css'
 
@@ -37,9 +37,9 @@ const writeLocation = ({ days, wake, sleep }: Settings) => {
   history.replaceState(null, '', url)
 }
 
-/** Pourcentage au dixième, à la française : 0,0 %, 20,7 %, 100,0 % */
+/** Pourcentage au dixième, à la française et sans son signe : 0,0, 20,7, 100,0 */
 const formatPercent = (ratio: number): string => {
-  return `${(Math.round(ratio * 1000) / 10).toFixed(1).replace('.', ',')} %`
+  return (Math.round(ratio * 1000) / 10).toFixed(1).replace('.', ',')
 }
 
 const Week = ({ standalone }: ToolProps) => {
@@ -55,7 +55,9 @@ const Week = ({ standalone }: ToolProps) => {
   const opener = useRef<HTMLButtonElement>(null)
   const now = usePeriodicTimestamp(REFRESH_MS)
   const ratio = progress(new Date(now), settings)
-  const label = formatPercent(ratio)
+  const percent = formatPercent(ratio)
+  const [integer, decimal] = percent.split(',')
+  const label = `${percent} %`
 
   const close = () => {
     // Le bouton ne peut reprendre le focus qu'une fois l'outil redevenu actif
@@ -74,11 +76,12 @@ const Week = ({ standalone }: ToolProps) => {
       {/* En page seule, l'onglet montre la progression ; dans le cadre, la page Artisanat garde son titre */}
       {standalone && <title>{`${label} de la semaine`}</title>}
       <div className="stage" inert={open}>
-        <button ref={opener} type="button" className="button ghost settings" aria-label="Paramètres"
-                onClick={() => setOpen(true)}>
-          <GearIcon/>
-        </button>
-        <p className="percent" aria-hidden="true">{label}</p>
+        <SettingsButton ref={opener} onClick={() => setOpen(true)}/>
+        {/* Dans une fonte à chasse fixe, la virgule et l'espace prendraient la largeur d'un chiffre : la virgule est
+            resserrée, et une marge fine remplace l'espace avant le signe */}
+        <p className="percent" aria-hidden="true">
+          {integer}<span className="comma">,</span>{decimal}<span className="unit">%</span>
+        </p>
         <Bar days={settings.days} ratio={ratio} label={`${label} de la semaine écoulés`}/>
       </div>
       {open && <SettingsDialog settings={settings} onApply={apply} onCancel={close}/>}

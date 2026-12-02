@@ -1,4 +1,7 @@
-import { useState, type CSSProperties, type FormEvent } from 'react'
+import { useState, type CSSProperties } from 'react'
+import SettingsModal from '../../shared/SettingsModal.tsx'
+import Setting from '../../shared/Setting.tsx'
+import Choices from '../../shared/Choices.tsx'
 import { RADIUS_LIMITS, type Settings, type Theme } from './simulation.ts'
 
 type RangeKey = 'radiusMin' | 'radiusMax' | 'speedMin' | 'speedMax'
@@ -32,11 +35,8 @@ const ROWS: Row[] = [
   },
 ]
 
-const THEMES: { value: Theme, label: string }[] = [
-  { value: 'auto', label: 'Auto' },
-  { value: 'light', label: 'Clair' },
-  { value: 'dark', label: 'Sombre' },
-]
+const THEMES: Theme[] = ['auto', 'light', 'dark']
+const THEME_LABELS: Record<Theme, string> = { auto: 'Auto', light: 'Clair', dark: 'Sombre' }
 
 /**
  * Réglages après la modification d'un curseur : un minimum poussé au-delà de son maximum l'entraîne, et inversement ;
@@ -72,72 +72,45 @@ interface Props {
   onCancel: () => void
 }
 
-/** Modale des paramètres : rien n'est appliqué avant la validation */
+/** Paramètres de Diskr : rayons et vitesses des disques, bords du cadre, thème */
 const SettingsDialog = ({ settings, defaults, onApply, onCancel }: Props) => {
   const [draft, setDraft] = useState(settings)
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    onApply(draft)
-  }
-
   return (
-    // Un clic sur le voile, hors de la modale, l'annule comme la touche Échap
-    <div className="veil" onClick={event => event.target === event.currentTarget && onCancel()}
-         onKeyDown={event => event.key === 'Escape' && onCancel()}>
-      {/* tabIndex : un clic sur un texte de la modale y garde le focus, donc la touche Échap */}
-      <form className="dialog" role="dialog" aria-modal="true" aria-labelledby="diskr-settings-title" tabIndex={-1}
-            onSubmit={submit}>
-        <p className="title" id="diskr-settings-title">Paramètres</p>
-        {ROWS.map(({ label, unit, min, max, thumbs, adaptive }, row) => {
-          const [from, to] = thumbs.map(thumb => draft[thumb.key])
-          const ratio = (value: number) => (value - min) / (max - min)
-          // Partie colorée de la piste, entre les deux curseurs
-          const span = { '--from': ratio(from), '--to': ratio(to) } as CSSProperties
-          // Deux curseurs confondus : celui du minimum passe devant dans la moitié haute de la piste, celui du
-          // maximum dans la moitié basse, pour que le curseur saisi soit celui qui peut encore s'écarter de l'autre
-          const minInFront = ratio(from) > 0.5
-          return (
-            <div className="range" role="group" aria-label={label} key={label}>
-              <span className="name">{label}</span>
-              {/* « auto » : les rayons par défaut sont proportionnés à la surface, ils changent avec sa taille */}
-              <output>{from} à {to} {unit}{adaptive && draft.autoRadius && ' (auto)'}</output>
-              <div className="slider" style={span}>
-                {thumbs.map((thumb, index) => (
-                  <input key={thumb.key} type="range" min={min} max={max} value={draft[thumb.key]}
-                         className={minInFront && index === 0 ? 'front' : undefined}
-                         aria-label={thumb.label} autoFocus={row === 0 && index === 0}
-                         onChange={event => setDraft(withValue(draft, thumb.key, Number(event.target.value)))}/>
-                ))}
-              </div>
+    <SettingsModal onApply={() => onApply(draft)} onCancel={onCancel} onReset={() => setDraft(defaults)}>
+      {ROWS.map(({ label, unit, min, max, thumbs, adaptive }, row) => {
+        const [from, to] = thumbs.map(thumb => draft[thumb.key])
+        const ratio = (value: number) => (value - min) / (max - min)
+        // Partie colorée de la piste, entre les deux curseurs
+        const span = { '--from': ratio(from), '--to': ratio(to) } as CSSProperties
+        // Deux curseurs confondus : celui du minimum passe devant dans la moitié haute de la piste, celui du
+        // maximum dans la moitié basse, pour que le curseur saisi soit celui qui peut encore s'écarter de l'autre
+        const minInFront = ratio(from) > 0.5
+        // « auto » : les rayons par défaut sont proportionnés à la surface, ils changent avec sa taille
+        const value = <output>{from} à {to}{adaptive && draft.autoRadius && ' (auto)'}</output>
+        return (
+          <Setting key={label} label={`${label} (${unit})`} aside={value}>
+            <div className="slider" style={span}>
+              {thumbs.map((thumb, index) => (
+                <input key={thumb.key} type="range" min={min} max={max} value={draft[thumb.key]}
+                       className={minInFront && index === 0 ? 'front' : undefined}
+                       aria-label={thumb.label} autoFocus={row === 0 && index === 0}
+                       onChange={event => setDraft(withValue(draft, thumb.key, Number(event.target.value)))}/>
+              ))}
             </div>
-          )
-        })}
-        <label className="option">
-          <input type="checkbox" checked={draft.bounded}
-                 onChange={event => setDraft({ ...draft, bounded: event.target.checked })}/>
-          Garder les disques dans le cadre
-        </label>
-        <div className="choice" role="group" aria-label="Thème">
-          <span className="name">Thème</span>
-          <div className="segmented">
-            {THEMES.map(({ value, label }) => (
-              <button key={value} type="button" aria-pressed={draft.theme === value}
-                      onClick={() => setDraft({ ...draft, theme: value })}>
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="buttons">
-          <button type="button" className="button ghost reset" onClick={() => setDraft(defaults)}>
-            Réinitialiser
-          </button>
-          <button type="button" className="button ghost" onClick={onCancel}>Annuler</button>
-          <button type="submit" className="button primary">Appliquer</button>
-        </div>
-      </form>
-    </div>
+          </Setting>
+        )
+      })}
+      <label className="option">
+        <input type="checkbox" checked={draft.bounded}
+               onChange={event => setDraft({ ...draft, bounded: event.target.checked })}/>
+        Garder les disques dans le cadre
+      </label>
+      <Setting label="Thème">
+        <Choices values={THEMES} value={draft.theme} format={theme => THEME_LABELS[theme]}
+                 onChange={theme => setDraft({ ...draft, theme })}/>
+      </Setting>
+    </SettingsModal>
   )
 }
 

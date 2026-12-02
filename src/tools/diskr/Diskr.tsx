@@ -2,6 +2,7 @@ import { useRef, useState, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import type { ToolProps } from '../registry.ts'
 import { formatNumber, plural } from '../../shared/format.ts'
+import SettingsButton from '../../shared/SettingsButton.tsx'
 import { createSimulation, type Settings } from './simulation.ts'
 import SettingsDialog from './SettingsDialog.tsx'
 import Surface from './Surface.tsx'
@@ -49,10 +50,8 @@ const Diskr = (_: ToolProps) => {
                 <span>Plein écran</span>
               </button>
             )}
-            <button ref={opener} type="button" className="button ghost"
-                    onClick={() => setDialog({ settings: simulation.getSettings(), defaults: simulation.getDefaults() })}>
-              Paramètres
-            </button>
+            <SettingsButton ref={opener} corner={false}
+                            onClick={() => setDialog({ settings: simulation.getSettings(), defaults: simulation.getDefaults() })}/>
           </div>
         </div>
         <Surface simulation={simulation} ref={surface}/>

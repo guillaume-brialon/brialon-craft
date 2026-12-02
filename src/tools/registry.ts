@@ -58,6 +58,15 @@ export const TOOLS: Tool[] = [
     Component: lazy(() => import('./chrono/Chrono.tsx')),
   },
   {
+    id: 'boil',
+    category: 'time',
+    title: 'Chronomètre à température',
+    description: 'Suivez l\'eau qui chauffe jusqu\'à bouillir, selon la puissance de la bouilloire, le volume et l\'eau du robinet, qui suit les saisons et la latitude.',
+    orientation: 'portrait',
+    path: '/boil',
+    Component: lazy(() => import('./boil/Boil.tsx')),
+  },
+  {
     id: 'declination',
     category: 'time',
     title: 'Déclinaison solaire',
