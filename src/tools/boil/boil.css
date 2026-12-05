@@ -74,6 +74,17 @@
 .boil .volume output { font-family: var(--mono); font-size: 0.9em; font-variant-numeric: tabular-nums; color: var(--brand-deep); }
 .boil .volume:has(input:disabled) { opacity: 0.6; }
 
+/* Température d'alarme : nom au-dessus, quatre boutons de même largeur, comme le curseur du volume */
+.boil .alarm { width: 100%; display: grid; gap: 0.3em; text-align: left; }
+.boil .alarm button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 0.3em;
+  font-family: var(--mono);
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+
 /* Rappel des paramètres : nom à gauche, valeur à droite, comme le volume au-dessus */
 .boil .recap {
   width: 100%;
@@ -89,7 +100,7 @@
 .boil .recap > div { display: flex; justify-content: space-between; gap: 0.6em; }
 .boil .recap dt { color: var(--muted); }
 .boil .recap dd { margin: 0; font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); }
-/* Ligne de l'ébullition, gardée vide jusque-là pour que rien ne bouge */
+/* Ligne de l'alarme, gardée vide jusque-là pour que rien ne bouge */
 .boil .end { min-height: 1.5em; font-weight: 600; color: var(--hot); }
 .boil .start { min-width: 12em; }
 .boil .name { font-weight: 500; }

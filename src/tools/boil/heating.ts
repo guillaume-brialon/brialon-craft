@@ -1,4 +1,4 @@
-// Signal de l'ébullition : trois bips courts
+// Signal de l'alarme : trois bips courts
 const BEEP_HZ = 880
 const BEEPS = 3
 const BEEP_S = 0.15
@@ -25,14 +25,14 @@ const beep = (audio: AudioContext) => {
 }
 
 export interface Heating {
-  /** Nouvelle heure d'ébullition, après un changement de volume */
+  /** Nouvelle heure de l'alarme, après un changement de volume ou de température d'alarme */
   reschedule: (boilsAt: number) => void
   /** Fin de la chauffe : plus de bip ni d'écran gardé allumé */
   stop: () => void
 }
 
 /**
- * Chauffe en cours : garde l'écran allumé jusqu'à l'ébullition, qu'elle signale par trois bips. À appeler lors d'un
+ * Chauffe en cours : garde l'écran allumé jusqu'à l'alarme, qu'elle signale par trois bips. À appeler lors d'un
  * clic, seul moment où le navigateur permet d'ouvrir le son.
  */
 export const startHeating = (boilsAt: number): Heating => {
@@ -76,7 +76,7 @@ export const startHeating = (boilsAt: number): Heating => {
     beep(audio)
   }
 
-  // Un volume réduit peut faire bouillir l'eau tout de suite ; un volume agrandi après l'ébullition relance la chauffe
+  // Un volume ou une alarme réduits peuvent sonner tout de suite ; relevés après l'alarme, ils relancent la chauffe
   const reschedule = (at: number) => {
     clearTimeout(timer)
     const delay = at - Date.now()

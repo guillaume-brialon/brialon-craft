@@ -1,14 +1,13 @@
 export const BOILING = 100
 
+// Températures d'alarme proposées : la dernière est l'ébullition
+export const TARGETS = [70, 80, 90, BOILING]
+
 // Chaleur massique de l'eau, en J/(kg·K) ; un litre pèse un kilogramme
 const WATER_HEAT = 4186
-// Rendement de la bouilloire, calé sur une mesure : 1,7 l chauffés de 12 à 100 °C en 5 min 30 par 2 200 W
-const EFFICIENCY = 1.7 * WATER_HEAT * (BOILING - 12) / (2200 * 330)
+// Rendement de la bouilloire, calé sur une mesure : 1,7 l chauffés de 11 à 100 °C en 5 min 35 par 2 200 W
+const EFFICIENCY = 1.7 * WATER_HEAT * (BOILING - 11) / (2200 * 335)
 
-// Température intérieure, et part de l'écart avec l'eau du réseau que comblent les canalisations du logement :
-// calée sur une mesure, 17 °C au robinet le 2 décembre à 45° de latitude
-const INDOOR = 20
-const BUILDING_SHARE = 0.5
 // L'eau ne sort jamais gelée du réseau
 const MAINS_MIN = 1
 
@@ -60,30 +59,28 @@ const climate = (latitude: number): { mean: number, swing: number } => {
 }
 
 /**
- * Température de l'eau du réseau (°C), d'après le modèle de Burch et Christensen (NREL, 2007), passé en degrés
- * Celsius : l'eau suit l'air avec retard et amortie par le sol, d'autant plus que le climat est froid.
- * Les saisons sont inversées dans l'hémisphère sud.
+ * Température de l'eau au robinet (°C), celle du réseau, d'après le modèle de Burch et Christensen (NREL, 2007)
+ * passé en degrés Celsius : l'eau suit l'air avec retard et amortie par le sol, d'autant plus que le climat est
+ * froid. Sans le décalage de +3,3 °C que le modèle tient des réseaux américains : calé sur une mesure de 10 à 12 °C
+ * début décembre à 45° de latitude, il donne 10,6 °C le 5 décembre. Les saisons sont inversées au sud.
  */
-const mainsTemperature = (date: Date, latitude: number): number => {
+export const tapTemperature = (date: Date, latitude: number): number => {
   const { mean, swing } = climate(latitude)
   const ratio = Math.max(0, 0.4 + 0.018 * (mean - 6.67))
   const lagDays = 35 - 1.8 * (mean - 6.67)
   const phase = 0.986 * (dayOfYear(date) - 15 - lagDays) - 90 + (latitude < 0 ? 180 : 0)
-  return Math.max(MAINS_MIN, mean + 3.3 + ratio * swing / 2 * Math.sin(phase * DEGREE))
+  return Math.max(MAINS_MIN, mean + ratio * swing / 2 * Math.sin(phase * DEGREE))
 }
 
-/** Température de l'eau au robinet (°C) : celle du réseau, rapprochée de la température intérieure par le logement */
-export const tapTemperature = (date: Date, latitude: number): number => {
-  const mains = mainsTemperature(date, latitude)
-  return mains + BUILDING_SHARE * Math.max(0, INDOOR - mains)
+/** Durée de chauffe en millisecondes pour porter `volume` litres de `start` à `target` °C, nulle si c'est déjà fait */
+export const heatingDuration = (volume: number, power: number, start: number, target = BOILING): number => {
+  return Math.max(0, volume * WATER_HEAT * (target - start) / (EFFICIENCY * power) * 1000)
 }
 
-/** Durée de chauffe jusqu'à l'ébullition, en millisecondes, pour `volume` litres partis de `start` °C */
-export const heatingDuration = (volume: number, power: number, start: number): number => {
-  return volume * WATER_HEAT * (BOILING - start) / (EFFICIENCY * power) * 1000
-}
-
-/** Température de l'eau (°C) pour une part de chauffe de 0 à 1 : à puissance constante, elle monte régulièrement */
-export const waterTemperature = (start: number, ratio: number): number => {
-  return start + (BOILING - start) * ratio
+/**
+ * Température de l'eau (°C) pour une part de chauffe de 0 à 1 vers `target` : à puissance constante, elle monte
+ * régulièrement
+ */
+export const waterTemperature = (start: number, ratio: number, target = BOILING): number => {
+  return start + (target - start) * ratio
 }
