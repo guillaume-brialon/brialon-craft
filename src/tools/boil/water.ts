@@ -5,8 +5,12 @@ export const TARGETS = [70, 80, 90, BOILING]
 
 // Chaleur massique de l'eau, en J/(kg·K) ; un litre pèse un kilogramme
 const WATER_HEAT = 4186
-// Rendement de la bouilloire, calé sur une mesure : 1,7 l chauffés de 11 à 100 °C en 5 min 35 par 2 200 W
-const EFFICIENCY = 1.7 * WATER_HEAT * (BOILING - 11) / (2200 * 335)
+// Temps mort du départ, en ms : la résistance et la plaque du fond chauffent avant l'eau. Mesuré à 19 et 20 s avec
+// 1,7 et 0,5 l sur une bouilloire froide de 1 800 W : il ne dépend pas du volume
+const DEAD_TIME = 20_000
+// Rendement de la bouilloire, calé sur une mesure : 1,7 l chauffés de 11 à 100 °C en 5 min 35 par 2 200 W, dont
+// le temps mort
+const EFFICIENCY = 1.7 * WATER_HEAT * (BOILING - 11) / (2200 * (335 - DEAD_TIME / 1000))
 
 // L'eau ne sort jamais gelée du réseau
 const MAINS_MIN = 1
@@ -72,15 +76,22 @@ export const tapTemperature = (date: Date, latitude: number): number => {
   return Math.max(MAINS_MIN, mean + ratio * swing / 2 * Math.sin(phase * DEGREE))
 }
 
-/** Durée de chauffe en millisecondes pour porter `volume` litres de `start` à `target` °C, nulle si c'est déjà fait */
+/**
+ * Durée de chauffe en millisecondes pour porter `volume` litres de `start` à `target` °C : le temps mort, puis une
+ * montée proportionnelle au volume. Nulle si l'eau est déjà assez chaude.
+ */
 export const heatingDuration = (volume: number, power: number, start: number, target = BOILING): number => {
-  return Math.max(0, volume * WATER_HEAT * (target - start) / (EFFICIENCY * power) * 1000)
+  if (target <= start) return 0
+  return DEAD_TIME + volume * WATER_HEAT * (target - start) / (EFFICIENCY * power) * 1000
 }
 
 /**
- * Température de l'eau (°C) pour une part de chauffe de 0 à 1 vers `target` : à puissance constante, elle monte
- * régulièrement
+ * Température de l'eau (°C) après `elapsed` ms d'une chauffe de `duration` ms vers `target` : elle reste à son départ
+ * pendant le temps mort, puis monte régulièrement, à puissance constante
  */
-export const waterTemperature = (start: number, ratio: number, target = BOILING): number => {
-  return start + (target - start) * ratio
+export const waterTemperature = (start: number, elapsed: number, duration: number, target = BOILING): number => {
+  const rise = duration - DEAD_TIME
+  // Eau déjà assez chaude : pas de chauffe
+  if (rise <= 0) return start
+  return start + (target - start) * Math.min(1, Math.max(0, elapsed - DEAD_TIME) / rise)
 }

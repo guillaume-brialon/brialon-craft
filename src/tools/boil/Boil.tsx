@@ -89,7 +89,7 @@ const Boil = ({ standalone }: ToolProps) => {
   if (reached !== done) setDone(reached)
 
   const ratio = duration ? elapsed / duration : 1
-  const exact = waterTemperature(start, ratio, target)
+  const exact = waterTemperature(start, elapsed, duration, target)
   const temperature = Math.round(exact)
   // La couleur suit la température, de l'eau du robinet à l'ébullition, quelle que soit l'alarme
   const heat = (exact - start) / (BOILING - start)
