@@ -8,9 +8,12 @@ const WATER_HEAT = 4186
 // Temps mort du départ, en ms : la résistance et la plaque du fond chauffent avant l'eau. Mesuré à 19 et 20 s avec
 // 1,7 et 0,5 l sur une bouilloire froide de 1 800 W : il ne dépend pas du volume
 const DEAD_TIME = 20_000
-// Rendement de la bouilloire, calé sur une mesure : 1,7 l chauffés de 11 à 100 °C en 5 min 35 par 2 200 W, dont
-// le temps mort
-const EFFICIENCY = 1.7 * WATER_HEAT * (BOILING - 11) / (2200 * (335 - DEAD_TIME / 1000))
+// Rendement de la bouilloire, calé sur une mesure au thermomètre : 1,7 l chauffés de 13,5 à 80 °C en 4 min 33 par
+// 2 200 W, dont le temps mort
+const EFFICIENCY = 1.7 * WATER_HEAT * (80 - 13.5) / (2200 * (273 - DEAD_TIME / 1000))
+
+// Écart du modèle NREL entre l'eau du réseau et l'air (6 °F)
+const MAINS_OFFSET = 6 * 5 / 9
 
 // L'eau ne sort jamais gelée du réseau
 const MAINS_MIN = 1
@@ -65,15 +68,15 @@ const climate = (latitude: number): { mean: number, swing: number } => {
 /**
  * Température de l'eau au robinet (°C), celle du réseau, d'après le modèle de Burch et Christensen (NREL, 2007)
  * passé en degrés Celsius : l'eau suit l'air avec retard et amortie par le sol, d'autant plus que le climat est
- * froid. Sans le décalage de +3,3 °C que le modèle tient des réseaux américains : calé sur une mesure de 10 à 12 °C
- * début décembre à 45° de latitude, il donne 10,6 °C le 5 décembre. Les saisons sont inversées au sud.
+ * froid, et reste un peu plus chaude que l'air en moyenne. Vérifié par une mesure de 13,5 °C le 7 décembre à 45° de
+ * latitude, pour 13,8 °C calculés. Les saisons sont inversées au sud.
  */
 export const tapTemperature = (date: Date, latitude: number): number => {
   const { mean, swing } = climate(latitude)
   const ratio = Math.max(0, 0.4 + 0.018 * (mean - 6.67))
   const lagDays = 35 - 1.8 * (mean - 6.67)
   const phase = 0.986 * (dayOfYear(date) - 15 - lagDays) - 90 + (latitude < 0 ? 180 : 0)
-  return Math.max(MAINS_MIN, mean + ratio * swing / 2 * Math.sin(phase * DEGREE))
+  return Math.max(MAINS_MIN, mean + MAINS_OFFSET + ratio * swing / 2 * Math.sin(phase * DEGREE))
 }
 
 /**
