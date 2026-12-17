@@ -11,38 +11,22 @@
 }
 
 /* Le pourcentage tient sur la largeur d'un téléphone et reste raisonnable sur un écran large */
-.week .percent {
+.week .reading {
   font-family: var(--mono);
   font-weight: 500;
   font-size: min(20cqw, 19cqh);
   line-height: 1;
   letter-spacing: -0.04em;
-  white-space: nowrap;
   color: var(--brand);
 }
-/* Le « % » de Chivo Mono, resserré dans sa chasse, a une barre coupée en deux : celui de Figtree, à la même épaisseur
-   de trait, le remplace. Une marge fine tient lieu d'espace. */
-/* La virgule, étroite au milieu d'une case entière, rend une partie de sa chasse de chaque côté */
-.week .percent .comma { margin-inline: -0.14em; }
-.week .percent .unit { margin-left: 0.08em; font-family: var(--display); font-weight: 600; }
 
-.week .track {
-  position: relative;
+/* Forme et taille de la barre (bar.css) */
+.week .week-bar {
   width: 100%;
   max-width: 1400px;
   height: clamp(24px, 7cqh, 80px);
   border-radius: clamp(12px, 3.5cqh, 40px);
-  overflow: hidden;
 }
-/* Segments et remplissage ont la forme de la piste : arrondis aux deux bouts */
-.week .day, .week .fill { position: absolute; inset-block: 0; left: 0; border-radius: inherit; }
-/* Bleus de plus en plus pâles au fil des jours (--strength, de 1 au lundi à 0,3 au dernier jour), assombris
-   d'un cran dans les deux thèmes */
-.week .day {
-  background: oklch(from color-mix(in srgb, var(--line-strong) calc(var(--strength) * 100%), var(--brand-wash))
-                    calc(l - 0.08) c h);
-}
-.week .fill { z-index: 10; background: var(--brand); transition: width 0.3s linear; }
 
 /* Les phrases possibles se superposent dans une même case, seule celle qui s'applique est visible : la ligne
    garde la hauteur de la plus longue, même vide */

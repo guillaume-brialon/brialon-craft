@@ -1,0 +1,7 @@
+/* Pourcentage en Chivo Mono (Semaine, nouvel onglet) : voir Percent.tsx */
+.percent { white-space: nowrap; }
+/* La virgule, étroite au milieu d'une case entière, rend une partie de sa chasse de chaque côté */
+.percent .comma { margin-inline: -0.14em; }
+/* Le « % » de Chivo Mono, resserré dans sa chasse, a une barre coupée en deux : celui de Figtree, à la même épaisseur
+   de trait, le remplace. Une marge fine tient lieu d'espace. */
+.percent .unit { margin-left: 0.08em; font-family: var(--display); font-weight: 600; }

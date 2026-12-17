@@ -3,24 +3,14 @@ import type { ToolProps } from '../registry.ts'
 import { useFrameTimestamp } from '../../shared/clock.ts'
 import Chart from './Chart.tsx'
 import Gauge from './Gauge.tsx'
-import { DAY_MS, milestonesBetween, OBLIQUITY, solarDeclination, YEAR_MS } from './sun.ts'
+import { DAY_MS, delay, MILESTONE_NAMES, milestonesBetween, OBLIQUITY, solarDeclination, startOfDay, YEAR_MS } from './sun.ts'
 import './declination.css'
 
 // Durée d'un jour pendant le défilement : un an passe en 36 secondes
 const ANIMATED_DAY_MS = 100
-// Noms des repères dans l'hémisphère nord, dans l'ordre des quarts de tour du soleil
-const NAMES = ['équinoxe de printemps', 'solstice d\'été', 'équinoxe d\'automne', 'solstice d\'hiver']
 
 const fullDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 const dayAndMonth = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
-
-const startOfDay = (ms: number): number => new Date(ms).setHours(0, 0, 0, 0)
-
-/** Délai entre deux jours, en toutes lettres pour les plus proches */
-const delay = (days: number): string => {
-  if (days === 0) return 'ce jour même'
-  return days === 1 ? 'le lendemain' : `dans ${days} jours`
-}
 
 const Declination = (_: ToolProps) => {
   const [today] = useState(Date.now)
@@ -63,7 +53,7 @@ const Declination = (_: ToolProps) => {
       <Chart moment={moment} milestones={milestones} next={next}/>
       {next && (
         <p>
-          Prochain repère : <strong>{NAMES[next.quarter]}</strong>, le {dayAndMonth.format(next.at)},{' '}
+          Prochain repère : <strong>{MILESTONE_NAMES[next.quarter]}</strong>, le {dayAndMonth.format(next.at)},{' '}
           {delay(Math.round((startOfDay(next.at) - day) / DAY_MS))}.
         </p>
       )}

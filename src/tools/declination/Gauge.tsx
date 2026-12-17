@@ -1,3 +1,5 @@
+import { formatSigned } from '../../shared/format.ts'
+
 interface Props {
   label: string
   /** Part remplie, de −100 à 100 */
@@ -5,11 +7,7 @@ interface Props {
 }
 
 /** Nombre arrondi et signé : « +24 % », « −24 % », et « 0 % » de part et d'autre du zéro */
-const signed = (value: number): string => {
-  const rounded = Math.round(value)
-  if (rounded === 0) return '0 %'
-  return `${rounded > 0 ? '+' : '−'}${Math.abs(rounded)} %`
-}
+const signed = (value: number): string => `${formatSigned(value)} %`
 
 /**
  * Jauge titrée de −100 à 100 %, le zéro au milieu : la barre part du milieu, vers la droite si la valeur est

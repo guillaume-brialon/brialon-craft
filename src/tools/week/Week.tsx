@@ -2,8 +2,10 @@ import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { ToolProps } from '../registry.ts'
 import { usePeriodicTimestamp } from '../../shared/clock.ts'
+import { formatTenths } from '../../shared/format.ts'
 import { DEFAULTS, normalize, progress, type Settings } from './progress.ts'
 import Bar from './Bar.tsx'
+import Percent from '../../shared/Percent.tsx'
 import SettingsButton from '../../shared/SettingsButton.tsx'
 import SettingsDialog from './SettingsDialog.tsx'
 import './week.css'
@@ -37,11 +39,6 @@ const writeLocation = ({ days, wake, sleep }: Settings) => {
   history.replaceState(null, '', url)
 }
 
-/** Pourcentage au dixième, à la française et sans son signe : 0,0, 20,7, 100,0 */
-const formatPercent = (ratio: number): string => {
-  return (Math.round(ratio * 1000) / 10).toFixed(1).replace('.', ',')
-}
-
 const Week = ({ standalone }: ToolProps) => {
   const [settings, setSettings] = useState(() => {
     if (!standalone) return DEFAULTS
@@ -55,8 +52,7 @@ const Week = ({ standalone }: ToolProps) => {
   const opener = useRef<HTMLButtonElement>(null)
   const now = usePeriodicTimestamp(REFRESH_MS)
   const ratio = progress(new Date(now), settings)
-  const percent = formatPercent(ratio)
-  const [integer, decimal] = percent.split(',')
+  const percent = formatTenths(ratio)
   const label = `${percent} %`
 
   const close = () => {
@@ -77,11 +73,7 @@ const Week = ({ standalone }: ToolProps) => {
       {standalone && <title>{`${label} de la semaine`}</title>}
       <div className="stage" inert={open}>
         <SettingsButton ref={opener} onClick={() => setOpen(true)}/>
-        {/* Dans une fonte à chasse fixe, la virgule et l'espace prendraient la largeur d'un chiffre : la virgule est
-            resserrée, et une marge fine remplace l'espace avant le signe */}
-        <p className="percent" aria-hidden="true">
-          {integer}<span className="comma">,</span>{decimal}<span className="unit">%</span>
-        </p>
+        <p className="reading" aria-hidden="true"><Percent value={percent}/></p>
         <Bar days={settings.days} ratio={ratio} label={`${label} de la semaine écoulés`}/>
       </div>
       {open && <SettingsDialog settings={settings} onApply={apply} onCancel={close}/>}

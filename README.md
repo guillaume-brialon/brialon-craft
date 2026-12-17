@@ -20,6 +20,7 @@ téléphone, et accessible seul à sa propre adresse.
 | Mots | Anecdotes xkcd | `src/tools/facts` | [brialon.com/facts](https://brialon.com/facts) |
 | Pratique | Commande de cafés | `src/tools/coffee` | [brialon.com/coffee](https://brialon.com/coffee) |
 | Pratique | Revenu éco-compatible | `src/tools/footprint` | [brialon.com/footprint](https://brialon.com/footprint) |
+| Pratique | Nouvel onglet | `src/tools/welcome` | [brialon.com/welcome](https://brialon.com/welcome) (page de nouvel onglet de Firefox) |
 | Chiffres | Festival du film court | `src/tools/festival` | [brialon.com/festival](https://brialon.com/festival) |
 | Art génératif | Diskr | `src/tools/diskr` | [brialon.com/diskr](https://brialon.com/diskr) |
 | Art génératif | Mondrian infini | `src/tools/piet` | [brialon.com/piet](https://brialon.com/piet) |
@@ -60,6 +61,7 @@ Le site les garde stables : chaque fichier concerné commence par son contrat av
 | `css/site.css` | page Artisanat | en-tête, pied de page, mise en page (`.wrap`, `.label`, `.section-head`) |
 | `js/site.js` | page Artisanat | bouton de thème, hauteur de l'en-tête (`--header-h`), coordonnées |
 | `img/favicon.png` | page Artisanat et outils sans icône propre | icône d'onglet |
+| `img/logo.png` | Nouvel onglet | masque du logo, le même que `.logo` de `site.css` |
 | `data/words-fr-5.json` | Aide au Quordle | dictionnaire des mots de cinq lettres |
 
 Les outils n'utilisent aucune classe de `site.css` : leurs pages seules ne chargent que

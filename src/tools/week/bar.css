@@ -1,0 +1,14 @@
+/* Barre de la semaine (Bar.tsx), dans l'outil et dans le nouvel onglet : chacun lui donne sa taille et son arrondi */
+.week-bar { position: relative; overflow: hidden; }
+/* Segments et remplissage ont la forme de la piste : arrondis aux deux bouts */
+.week-bar .day, .week-bar .fill { position: absolute; inset-block: 0; left: 0; border-radius: inherit; }
+/* Bleus de plus en plus pâles au fil des jours (--strength, de 1 au lundi à 0,3 au dernier jour), assombris
+   d'un cran dans les deux thèmes */
+.week-bar .day {
+  background: oklch(from color-mix(in srgb, var(--line-strong) calc(var(--strength) * 100%), var(--brand-wash))
+                    calc(l - 0.08) c h);
+}
+.week-bar .fill { z-index: 10; background: var(--brand); transition: width 0.3s linear; }
+@media (prefers-reduced-motion: reduce) {
+  .week-bar .fill { transition: none; }
+}

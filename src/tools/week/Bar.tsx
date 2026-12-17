@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react'
 import type { Days } from './progress.ts'
+import './bar.css'
 
-// Teinte du jour le plus avancé de la semaine, le premier ayant la teinte pleine (voir week.css)
+// Teinte du jour le plus avancé de la semaine, le premier ayant la teinte pleine (voir bar.css)
 const LAST_STRENGTH = 0.3
 
 interface Props {
@@ -17,7 +18,7 @@ interface Props {
  * la gauche, si bien que seul son bord droit arrondi se voit. Le remplissage passe devant tous.
  */
 const Bar = ({ days, ratio, label }: Props) => (
-  <div className="track" role="progressbar" aria-valuemin={0} aria-valuemax={100}
+  <div className="week-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100}
        aria-valuenow={Math.round(ratio * 1000) / 10} aria-valuetext={label}>
     {Array.from({ length: days }, (_, day) => {
       const style = {

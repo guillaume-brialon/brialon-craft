@@ -9,6 +9,9 @@ const RADIANS = Math.PI / 180
 // Avance moyenne du soleil sur l'écliptique, en degrés par jour
 const DEGREES_PER_DAY = 0.9856474
 
+// Noms des repères dans l'hémisphère nord, dans l'ordre des quarts de tour du soleil
+export const MILESTONE_NAMES = ['équinoxe de printemps', 'solstice d\'été', 'équinoxe d\'automne', 'solstice d\'hiver']
+
 export interface Milestone {
   /** Instant où le soleil franchit ce quart de tour */
   at: number
@@ -55,4 +58,13 @@ export const milestonesBetween = (from: number, to: number): Milestone[] => {
     milestone = nextMilestone(milestone.at + DAY_MS)
   }
   return milestones
+}
+
+/** Minuit du jour local de l'instant donné */
+export const startOfDay = (ms: number): number => new Date(ms).setHours(0, 0, 0, 0)
+
+/** Délai entre deux jours, en toutes lettres pour les plus proches */
+export const delay = (days: number): string => {
+  if (days === 0) return 'ce jour même'
+  return days === 1 ? 'le lendemain' : `dans ${days} jours`
 }
