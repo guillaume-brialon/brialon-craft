@@ -3,7 +3,6 @@ import type { ToolProps } from '../registry.ts'
 import { usePeriodicTimestamp } from '../../shared/clock.ts'
 import { useStored } from '../../shared/storage.ts'
 import { parseShortcuts, type Shortcut } from './shortcuts.ts'
-import Search from './Search.tsx'
 import Shortcuts from './Shortcuts.tsx'
 import Editor from './Editor.tsx'
 import WeekCard from './WeekCard.tsx'
@@ -13,9 +12,9 @@ import './welcome.css'
 const REFRESH_MS = 10_000
 
 /**
- * Page « Nouvel onglet » de Firefox : logo, recherche, raccourcis et deux cartes (semaine, soleil), toujours en thème
- * sombre. En page seule, les liens et la recherche s'ouvrent dans l'onglet ; dans le cadre de la page Artisanat, dans
- * un nouvel onglet, pour ne pas la quitter.
+ * Page « Nouvel onglet » de Firefox : logo, raccourcis et deux cartes (semaine, soleil), toujours en thème sombre.
+ * En page seule, les liens s'ouvrent dans l'onglet ; dans le cadre de la page Artisanat, dans un nouvel onglet, pour
+ * ne pas la quitter.
  */
 const Welcome = ({ standalone }: ToolProps) => {
   const [shortcuts, setShortcuts] = useStored('welcome.shortcuts', parseShortcuts)
@@ -49,7 +48,6 @@ const Welcome = ({ standalone }: ToolProps) => {
              target={standalone ? undefined : '_blank'}/>
         </header>
         <h1 className="sr-only">Nouvel onglet</h1>
-        <Search standalone={standalone}/>
         <Shortcuts shortcuts={shortcuts} menu={menu} newTab={!standalone} onMenu={setMenu} onEdit={edit}
                    onRemove={remove} onAdd={() => edit(shortcuts.length)}/>
         <div className="cards">

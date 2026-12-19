@@ -133,7 +133,7 @@ export const TOOLS: Tool[] = [
     id: 'welcome',
     category: 'practical',
     title: 'Nouvel onglet',
-    description: 'Une page de nouvel onglet pour Firefox, en thème sombre : recherche, raccourcis à vos sites gardés dans le navigateur, progression de la semaine et déclinaison solaire.',
+    description: 'Une page de nouvel onglet pour Firefox, en thème sombre : raccourcis à vos sites gardés dans le navigateur, progression de la semaine et déclinaison solaire.',
     orientation: 'landscape',
     path: '/welcome',
     Component: lazy(() => import('./welcome/Welcome.tsx')),

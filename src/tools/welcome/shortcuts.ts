@@ -45,12 +45,3 @@ export const faviconFor = (address: string): string => {
 export const iconFor = (shortcut: Shortcut): string => {
   return shortcut.icon || faviconFor(shortcut.url)
 }
-
-/**
- * Destination d'une saisie dans le champ de recherche : l'adresse elle-même si elle en a l'air (sans espace, avec un
- * protocole ou un nom de domaine), une recherche Google sinon
- */
-export const searchTarget = (query: string): string => {
-  const isAddress = !/\s/.test(query) && /^([a-z][a-z0-9+.-]*:\/\/|[^/]+\.[a-z]{2,}(\/|$))/i.test(query)
-  return isAddress ? withProtocol(query) : `https://www.google.com/search?q=${encodeURIComponent(query)}`
-}
