@@ -112,7 +112,7 @@
 .welcome .more {
   position: absolute;
   top: 4px;
-  right: 4px;
+  right: 8px;
   z-index: 2;
   width: 32px;
   height: 32px;
@@ -139,7 +139,7 @@
 .welcome .menu {
   position: absolute;
   top: 40px;
-  right: 4px;
+  right: 8px;
   z-index: 20;
   min-width: 150px;
   display: flex;
