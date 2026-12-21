@@ -177,7 +177,8 @@
   letter-spacing: -0.04em;
   color: var(--brand);
 }
-.welcome .week-card .reading { font-size: 52px; }
+.welcome :is(.week-card, .countdown-card) .reading { font-size: 52px; }
+.welcome .countdown-card .colon { margin-inline: -0.14em; }
 .welcome .sun-card .reading { font-size: 32px; }
 /* Le sélecteur de jours a la hauteur des en-têtes de cartes */
 .welcome .card-head .segmented { flex: none; height: 34px; }
@@ -212,6 +213,8 @@
   background: var(--muted);
 }
 .welcome .meter-fill { position: absolute; inset-block: 0; background: var(--brand); }
+/* Jauge du décompte : de 0 à 100 %, sans repère au milieu */
+.welcome .meter.plain::after { content: none; }
 
 /* Modale d'ajout ou de modification : le formulaire la remplit, un clic hors de lui touche le voile */
 .welcome .editor {

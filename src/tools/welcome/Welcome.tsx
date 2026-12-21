@@ -7,14 +7,15 @@ import Shortcuts from './Shortcuts.tsx'
 import Editor from './Editor.tsx'
 import WeekCard from './WeekCard.tsx'
 import SunCard from './SunCard.tsx'
+import CountdownCard from './CountdownCard.tsx'
 import './welcome.css'
 
 const REFRESH_MS = 10_000
 
 /**
- * Page « Nouvel onglet » de Firefox : logo, raccourcis et deux cartes (semaine, soleil), toujours en thème sombre.
- * En page seule, les liens s'ouvrent dans l'onglet ; dans le cadre de la page Artisanat, dans un nouvel onglet, pour
- * ne pas la quitter.
+ * Page « Nouvel onglet » de Firefox : logo, raccourcis et des cartes (semaine, soleil, décompte), toujours en thème
+ * sombre. En page seule, les liens s'ouvrent dans l'onglet ; dans le cadre de la page Artisanat, dans un nouvel
+ * onglet, pour ne pas la quitter.
  */
 const Welcome = ({ standalone }: ToolProps) => {
   const [shortcuts, setShortcuts] = useStored('welcome.shortcuts', parseShortcuts)
@@ -53,6 +54,7 @@ const Welcome = ({ standalone }: ToolProps) => {
         <div className="cards">
           <WeekCard now={now}/>
           <SunCard now={now}/>
+          <CountdownCard/>
         </div>
       </div>
       {editing !== null && (

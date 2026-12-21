@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { ToolProps } from '../registry.ts'
 import { usePeriodicTimestamp } from '../../shared/clock.ts'
+import { CHOICES, countdown, EASTER_EGG_MINUTES, title } from './countdown.ts'
 import './countdown.css'
 
 const DEFAULT_MINUTES = 15
-const EASTER_EGG_MINUTES = 56
-const CHOICES = [15, 30, 60]
 const RADIUS = 44
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
@@ -21,16 +20,6 @@ const closestHourDivisor = (minutes: number): number => {
 const normalize = (minutes: number): number => {
   if (!minutes || minutes < 1) return DEFAULT_MINUTES
   return minutes === EASTER_EGG_MINUTES ? minutes : closestHourDivisor(minutes)
-}
-
-const title = (minutes: number): string => {
-  switch (minutes) {
-    case 15: return 'quart d\'heure'
-    case 30: return 'demi-heure'
-    case 60: return 'heure'
-    case EASTER_EGG_MINUTES: return `⭑${EASTER_EGG_MINUTES}⭑`
-    default: return `${minutes} min`
-  }
 }
 
 /** Durée demandée par l'adresse de la page seule : /to/<minutes> (adresse publique) ou ?min=<minutes> */
@@ -56,13 +45,7 @@ const Countdown = ({ standalone }: ToolProps) => {
     if (standalone) writeLocation(minutes)
   }, [standalone, minutes])
 
-  // Avec un diviseur de 60, un tour dure `minutes` ; sinon (56), il vise la minute de l'heure
-  const target = minutes * 60_000
-  const period = 60 % minutes === 0 ? target : 3_600_000
-  const remaining = (target + period - (now % period)) % period
-  const ratio = (period - remaining) / period
-  const label = new Date(remaining + 1000).toISOString().slice(14, 19)
-  const at = new Date(now + remaining).toTimeString().slice(0, 5)
+  const { ratio, label, at } = countdown(now, minutes)
 
   return (
     <div className="app countdown">
