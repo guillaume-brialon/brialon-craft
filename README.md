@@ -61,7 +61,6 @@ Le site les garde stables : chaque fichier concerné commence par son contrat av
 | `css/site.css` | page Artisanat | en-tête, pied de page, mise en page (`.wrap`, `.label`, `.section-head`) |
 | `js/site.js` | page Artisanat | bouton de thème, hauteur de l'en-tête (`--header-h`), coordonnées |
 | `img/favicon.png` | page Artisanat et outils sans icône propre | icône d'onglet |
-| `img/logo.png` | Nouvel onglet | masque du logo, le même que `.logo` de `site.css` |
 | `data/words-fr-5.json` | Aide au Quordle | dictionnaire des mots de cinq lettres |
 
 Les outils n'utilisent aucune classe de `site.css` : leurs pages seules ne chargent que

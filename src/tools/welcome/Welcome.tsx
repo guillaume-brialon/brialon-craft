@@ -13,7 +13,7 @@ import './welcome.css'
 const REFRESH_MS = 10_000
 
 /**
- * Page « Nouvel onglet » de Firefox : logo, raccourcis et des cartes (semaine, soleil, décompte), toujours en thème
+ * Page « Nouvel onglet » de Firefox : raccourcis et des cartes (semaine, soleil, décompte), toujours en thème
  * sombre. En page seule, les liens s'ouvrent dans l'onglet ; dans le cadre de la page Artisanat, dans un nouvel
  * onglet, pour ne pas la quitter.
  */
@@ -44,10 +44,6 @@ const Welcome = ({ standalone }: ToolProps) => {
     // Un clic ailleurs que sur le bouton « … » ferme le menu ouvert
     <div className="app welcome" data-theme="dark" onClick={() => menu !== null && setMenu(null)}>
       <div className="inner">
-        <header>
-          <a className="welcome-logo" href="https://brialon.com/" aria-label="Guillaume Brialon, accueil"
-             target={standalone ? undefined : '_blank'}/>
-        </header>
         <h1 className="sr-only">Nouvel onglet</h1>
         <Shortcuts shortcuts={shortcuts} menu={menu} newTab={!standalone} onMenu={setMenu} onEdit={edit}
                    onRemove={remove} onAdd={() => edit(shortcuts.length)}/>

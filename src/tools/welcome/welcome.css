@@ -1,5 +1,5 @@
 /* Nouvel onglet : thème sombre seul (data-theme="dark" sur l'outil et sur la page), couleurs de tokens.css.
-   Pas de classe .logo, .label, .actions ni .value : la page Artisanat, qui montre l'outil dans un cadre, charge
+   Pas de classe .label, .actions ni .value : la page Artisanat, qui montre l'outil dans un cadre, charge
    site.css, qui les définit déjà. */
 
 /* En page seule, l'outil prend toute la largeur de l'onglet */
@@ -22,16 +22,6 @@
   white-space: nowrap;
 }
 .welcome svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-/* Logo du site : le masque de .logo de site.css, dans un fichier du site, peint en --brand-deep */
-.welcome .welcome-logo {
-  display: block;
-  width: 220px;
-  max-width: 55cqw;
-  aspect-ratio: 754 / 118;
-  background: var(--brand-deep);
-  mask: url("/assets/img/logo.png") center / contain no-repeat;
-}
 
 /* Cartes */
 .welcome .card {
