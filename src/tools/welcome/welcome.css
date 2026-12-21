@@ -91,7 +91,7 @@
 }
 /* Survol et focus éclaircissent le fond du raccourci, sans contour */
 .welcome .tile:hover, .welcome .tile-cell:focus-within .tile { background: var(--brand-wash); }
-/* L'icône est posée sur le fond de la carte, sans cadre ; seule la case d'ajout a un contour */
+/* L'icône est posée sur le fond de la page, sans cadre ; seule la case d'ajout a un contour */
 .welcome .tile-icon {
   flex: none;
   width: 64px;

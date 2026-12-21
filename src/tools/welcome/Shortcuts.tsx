@@ -13,10 +13,9 @@ interface Props {
   onAdd: () => void
 }
 
-/** Grille des raccourcis, terminée par la case d'ajout */
+/** Grille des raccourcis, terminée par la case d'ajout : posée sur le fond de la page, sans carte ni titre visible */
 const Shortcuts = ({ shortcuts, menu, newTab, onMenu, onEdit, onRemove, onAdd }: Props) => (
-  <section className="card" aria-labelledby="welcome-shortcuts">
-    <h2 className="card-title" id="welcome-shortcuts">Raccourcis</h2>
+  <section aria-label="Raccourcis">
     <ul className="shortcuts">
       {shortcuts.map((shortcut, index) => (
         <Tile key={index} shortcut={shortcut} menuOpen={menu === index} newTab={newTab}
