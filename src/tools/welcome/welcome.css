@@ -91,19 +91,19 @@
 }
 /* Survol et focus éclaircissent le fond du raccourci, sans contour */
 .welcome .tile:hover, .welcome .tile-cell:focus-within .tile { background: var(--brand-wash); }
+/* L'icône est posée sur le fond de la carte, sans cadre ; seule la case d'ajout a un contour */
 .welcome .tile-icon {
   flex: none;
   width: 64px;
   height: 64px;
   display: grid;
   place-items: center;
-  background: var(--ground);
   border-radius: 8px;
   color: var(--muted);
 }
 .welcome .tile-icon img { width: 32px; height: 32px; object-fit: contain; }
 .welcome .tile-icon .globe { width: 28px; height: 28px; stroke-width: 1.6; }
-.welcome .tile.add .tile-icon { background: transparent; border: 2px dashed var(--line-strong); color: var(--brand); }
+.welcome .tile.add .tile-icon { border: 2px dashed var(--line-strong); color: var(--brand); }
 .welcome .tile.add svg { width: 24px; height: 24px; }
 .welcome .tile-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 
