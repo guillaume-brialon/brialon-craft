@@ -1,6 +1,6 @@
 import { use } from 'react'
 import { largestIcon } from './icons.ts'
-import { faviconFor, siteOf } from './shortcuts.ts'
+import { faviconFor, pageOf } from './shortcuts.ts'
 import TileIcon from './TileIcon.tsx'
 
 interface Props {
@@ -8,9 +8,9 @@ interface Props {
   url: string
 }
 
-/** Icône d'un site : la plus grande qu'il déclare, son /favicon.ico si elle manque ou ne charge pas */
+/** Icône d'une page : la plus grande que déclare la page ou son site, le /favicon.ico du site si elle manque ou ne charge pas */
 const SiteIcon = ({ url }: Props) => {
-  const largest = use(largestIcon(siteOf(url)))
+  const largest = use(largestIcon(pageOf(url)))
   return <TileIcon sources={[largest, faviconFor(url)]}/>
 }
 

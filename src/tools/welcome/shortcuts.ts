@@ -31,18 +31,24 @@ export const hostName = (url: string): string => {
   }
 }
 
-/** Origine d'une adresse web (« https://www.youtube.com »), vide si l'adresse n'est pas celle d'un site */
-export const siteOf = (address: string): string => {
+/** Adresse web lue, null si ce n'est pas celle d'un site (protocole http ou https, nom de domaine) */
+const webUrl = (address: string): URL | null => {
   try {
     const url = new URL(withProtocol(address))
-    return /^https?:$/.test(url.protocol) && url.hostname.includes('.') ? url.origin : ''
+    return /^https?:$/.test(url.protocol) && url.hostname.includes('.') ? url : null
   } catch {
-    return ''
+    return null
   }
+}
+
+/** Page d'une adresse web, sans paramètres ni ancre (« https://www.google.fr/maps »), vide si ce n'est pas un site */
+export const pageOf = (address: string): string => {
+  const url = webUrl(address)
+  return url ? url.origin + url.pathname : ''
 }
 
 /** Favicon par défaut d'une adresse web : /favicon.ico à la racine du site, vide si l'adresse n'en a pas */
 export const faviconFor = (address: string): string => {
-  const site = siteOf(address)
-  return site && `${site}/favicon.ico`
+  const url = webUrl(address)
+  return url ? `${url.origin}/favicon.ico` : ''
 }

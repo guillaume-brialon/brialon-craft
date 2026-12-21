@@ -1,15 +1,16 @@
 <?php
-// Icône d'un site pour les raccourcis du nouvel onglet (/welcome). Le navigateur ne peut pas lire
-// la page d'un autre site : ce script le fait à sa place. Il lit la page d'accueil du site et son
-// manifeste, puis renvoie en JSON l'adresse de la plus grande icône déclarée, sans l'image.
+// Icône d'un raccourci du nouvel onglet (/welcome). Le navigateur ne peut pas lire la page d'un
+// autre site : ce script le fait à sa place. Il lit la page du raccourci et son manifeste, puis,
+// s'il n'y trouve pas d'icône, la page d'accueil du site et son manifeste. Il renvoie en JSON
+// l'adresse de la plus grande icône déclarée, sans l'image.
 //
-//   GET icon.php?site=https://www.youtube.com
-//   200 {"icon": "https://…"}   ou {"icon": ""} si le site ne déclare aucune icône en HTTPS
+//   GET icon.php?url=https://www.google.fr/maps
+//   200 {"icon": "https://…"}   ou {"icon": ""} si aucune icône en HTTPS n'est déclarée
 //   400 adresse refusée, 502 site injoignable : le navigateur garde alors /favicon.ico
 //
-// Seule l'origine de l'adresse compte (le chemin est ignoré). Pour ne pas servir de relais vers
-// le réseau de l'hébergeur, seuls les noms de domaine publics sont lus, sur les ports 80 et 443,
-// redirections comprises, avec un délai et une taille limités.
+// Les paramètres et l'ancre de l'adresse sont ignorés. Pour ne pas servir de relais vers le réseau
+// de l'hébergeur, seuls les noms de domaine publics sont lus, sur les ports 80 et 443, redirections
+// comprises, avec un délai et une taille limités.
 
 declare(strict_types=1);
 
@@ -148,64 +149,77 @@ function taille(string $formats, string $adresse, string $type, bool $apple): in
   return $apple ? TAILLE_APPLE : TAILLE_INCONNUE;
 }
 
-$site = $_GET['site'] ?? '';
-$morceaux = is_string($site) ? parse_url($site) : false;
+// Plus grande icône en HTTPS déclarée par une page (balises de l'en-tête et manifeste), vide s'il
+// n'y en a pas ; à égalité, la première trouvée
+function icone_de(array $page): string {
+  // Seul l'en-tête de la page est lu, et les commentaires sont retirés
+  $html = preg_replace('/<!--.*?-->/s', '', $page['corps']);
+  $fin = stripos($html, '</head>');
+  if ($fin !== false) $html = substr($html, 0, $fin);
+  $base = $page['adresse'];
+  if (preg_match('/<base\b[^>]*>/i', $html, $balise)) {
+    $base = resoudre(attributs($balise[0])['href'] ?? '', $base) ?? $base;
+  }
+
+  // Icônes candidates : [adresse, côté en pixels]
+  $icones = [];
+  $manifeste = null;
+  preg_match_all('/<link\b[^>]*>/i', $html, $balises);
+  foreach ($balises[0] as $balise) {
+    $lien = attributs($balise);
+    $rel = preg_split('/\s+/', strtolower(trim($lien['rel'] ?? '')));
+    $href = resoudre($lien['href'] ?? '', $base);
+    if ($href === null) continue;
+    if (in_array('manifest', $rel, true)) {
+      $manifeste ??= $href;
+      continue;
+    }
+    $apple = (bool) array_intersect($rel, ['apple-touch-icon', 'apple-touch-icon-precomposed']);
+    if (!$apple && !in_array('icon', $rel, true)) continue;
+    $icones[] = [$href, taille($lien['sizes'] ?? '', $href, strtolower($lien['type'] ?? ''), $apple)];
+  }
+
+  // Icônes du manifeste, hors icônes monochromes ou à fond perdu (« maskable ») sans usage ordinaire
+  if ($manifeste !== null && ($contenu = lire($manifeste)) !== null) {
+    $donnees = json_decode($contenu['corps'], true);
+    foreach (is_array($donnees['icons'] ?? null) ? $donnees['icons'] : [] as $icone) {
+      if (!is_array($icone) || !is_string($icone['src'] ?? null)) continue;
+      $usages = preg_split('/\s+/', strtolower(trim(is_string($icone['purpose'] ?? null) ? $icone['purpose'] : 'any')));
+      if (!in_array('any', $usages, true)) continue;
+      $src = resoudre($icone['src'], $contenu['adresse']);
+      if ($src === null) continue;
+      $formats = is_string($icone['sizes'] ?? null) ? $icone['sizes'] : '';
+      $type = is_string($icone['type'] ?? null) ? strtolower($icone['type']) : '';
+      $icones[] = [$src, taille($formats, $src, $type, false)];
+    }
+  }
+
+  // Seules les icônes en HTTPS comptent : la page du nouvel onglet n'affiche que celles-là
+  $meilleure = '';
+  $cote = 0;
+  foreach ($icones as [$adresse, $taille]) {
+    if (stripos($adresse, 'https://') !== 0 || $taille <= $cote) continue;
+    $meilleure = $adresse;
+    $cote = $taille;
+  }
+  return $meilleure;
+}
+
+$demande = $_GET['url'] ?? '';
+$morceaux = is_string($demande) ? parse_url($demande) : false;
 if (!$morceaux || !isset($morceaux['scheme'], $morceaux['host'])) repondre(400);
 $origine = strtolower($morceaux['scheme']) . '://' . strtolower($morceaux['host'])
   . (isset($morceaux['port']) ? ':' . $morceaux['port'] : '') . '/';
-if (ip_publique($origine) === null) repondre(400);
+$adresse = $origine . ltrim($morceaux['path'] ?? '', '/');
+if (ip_publique($adresse) === null) repondre(400);
 
-$page = lire($origine);
-if ($page === null) repondre(502);
-
-// Seul l'en-tête de la page est lu, et les commentaires sont retirés
-$html = preg_replace('/<!--.*?-->/s', '', $page['corps']);
-$fin = stripos($html, '</head>');
-if ($fin !== false) $html = substr($html, 0, $fin);
-$base = $page['adresse'];
-if (preg_match('/<base\b[^>]*>/i', $html, $balise)) {
-  $base = resoudre(attributs($balise[0])['href'] ?? '', $base) ?? $base;
+// La page du raccourci d'abord (Google Maps a son icône, l'accueil de Google la sienne), puis l'accueil du site
+$lue = false;
+foreach (array_unique([$adresse, $origine]) as $page) {
+  $contenu = lire($page);
+  if ($contenu === null) continue;
+  $lue = true;
+  $icone = icone_de($contenu);
+  if ($icone !== '') repondre(200, $icone);
 }
-
-// Icônes candidates : [adresse, côté en pixels]
-$icones = [];
-$manifeste = null;
-preg_match_all('/<link\b[^>]*>/i', $html, $balises);
-foreach ($balises[0] as $balise) {
-  $lien = attributs($balise);
-  $rel = preg_split('/\s+/', strtolower(trim($lien['rel'] ?? '')));
-  $href = resoudre($lien['href'] ?? '', $base);
-  if ($href === null) continue;
-  if (in_array('manifest', $rel, true)) {
-    $manifeste ??= $href;
-    continue;
-  }
-  $apple = (bool) array_intersect($rel, ['apple-touch-icon', 'apple-touch-icon-precomposed']);
-  if (!$apple && !in_array('icon', $rel, true)) continue;
-  $icones[] = [$href, taille($lien['sizes'] ?? '', $href, strtolower($lien['type'] ?? ''), $apple)];
-}
-
-// Icônes du manifeste, hors icônes monochromes ou à fond perdu (« maskable ») sans usage ordinaire
-if ($manifeste !== null && ($contenu = lire($manifeste)) !== null) {
-  $donnees = json_decode($contenu['corps'], true);
-  foreach (is_array($donnees['icons'] ?? null) ? $donnees['icons'] : [] as $icone) {
-    if (!is_array($icone) || !is_string($icone['src'] ?? null)) continue;
-    $usages = preg_split('/\s+/', strtolower(trim(is_string($icone['purpose'] ?? null) ? $icone['purpose'] : 'any')));
-    if (!in_array('any', $usages, true)) continue;
-    $src = resoudre($icone['src'], $contenu['adresse']);
-    if ($src === null) continue;
-    $formats = is_string($icone['sizes'] ?? null) ? $icone['sizes'] : '';
-    $type = is_string($icone['type'] ?? null) ? strtolower($icone['type']) : '';
-    $icones[] = [$src, taille($formats, $src, $type, false)];
-  }
-}
-
-// La plus grande en HTTPS (la page du nouvel onglet n'affiche que celles-là) ; à égalité, la première
-$meilleure = '';
-$cote = 0;
-foreach ($icones as [$adresse, $taille]) {
-  if (stripos($adresse, 'https://') !== 0 || $taille <= $cote) continue;
-  $meilleure = $adresse;
-  $cote = $taille;
-}
-repondre(200, $meilleure);
+$lue ? repondre(200) : repondre(502);
