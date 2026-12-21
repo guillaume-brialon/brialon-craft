@@ -170,7 +170,6 @@
 .welcome .menu button:hover { background: var(--brand-wash); }
 .welcome .menu svg { width: 16px; height: 16px; }
 
-/* Cartes Semaine et Déclinaison solaire, côte à côte */
 /* Cartes sur une ligne, l'une sous l'autre quand elles n'y tiennent plus */
 .welcome .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .welcome .reading {
@@ -180,16 +179,19 @@
   letter-spacing: -0.04em;
   color: var(--brand);
 }
-.welcome :is(.week-card, .countdown-card) .reading { font-size: 52px; }
+/* Les cartes ont la même répartition : en-tête, nombre, barre et sa légende, phrase. Nombres et barres ont la même
+   taille dans toutes, et donc la même position. */
+.welcome .reading { font-size: 52px; }
 .welcome .countdown-card .colon { margin-inline: -0.14em; }
-.welcome .sun-card .reading { font-size: 32px; }
 /* Le sélecteur de jours a la hauteur des en-têtes de cartes */
 .welcome .card-head .segmented { flex: none; height: 34px; }
 .welcome .card-head .segmented button { padding: 0 12px; font-size: 13px; white-space: nowrap; }
-.welcome .week-scale { display: flex; flex-direction: column; gap: 8px; }
-.welcome .week-bar { height: 18px; border-radius: 9px; }
-.welcome .letters {
-  display: grid;
+.welcome .scale { display: flex; flex-direction: column; gap: 8px; }
+.welcome :is(.week-bar, .meter) { height: 14px; border-radius: 7px; }
+/* Légende sous la barre : jours de la semaine, bornes de la jauge ou du décompte */
+.welcome .legend {
+  display: flex;
+  justify-content: space-between;
   font-family: var(--mono);
   font-weight: 500;
   font-size: 11px;
@@ -197,15 +199,14 @@
   text-align: center;
   color: var(--muted);
 }
-.welcome .date { font-weight: 600; }
+.welcome .legend.letters { display: grid; }
+.welcome .date { font-size: 13px; font-weight: 600; }
 /* Jauge de −100 à 100 %, le zéro au milieu, comme celle de l'outil Déclinaison solaire */
 .welcome .meter {
   position: relative;
   height: 10px;
   overflow: hidden;
   background: var(--brand-wash);
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
 }
 .welcome .meter::after {
   content: "";

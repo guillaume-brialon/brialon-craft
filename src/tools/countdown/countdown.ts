@@ -21,6 +21,8 @@ export interface CountdownState {
   label: string
   /** Heure de l'échéance : « 14:30 » */
   at: string
+  /** Heure du début du tour en cours : « 14:15 » */
+  from: string
 }
 
 /** Décompte à l'instant `now` jusqu'au prochain multiple de `minutes` dans l'heure */
@@ -33,5 +35,6 @@ export const countdown = (now: number, minutes: number): CountdownState => {
     ratio: (period - remaining) / period,
     label: new Date(remaining + 1000).toISOString().slice(14, 19),
     at: new Date(now + remaining).toTimeString().slice(0, 5),
+    from: new Date(now + remaining - period).toTimeString().slice(0, 5),
   }
 }

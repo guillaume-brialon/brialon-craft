@@ -33,9 +33,9 @@ const WeekCard = ({ now }: Props) => {
         <Choices values={[5, 7] as Days[]} value={days} format={value => `${value} jours`} onChange={setDays}/>
       </div>
       <p className="reading" aria-hidden="true"><Percent value={percent}/></p>
-      <div className="week-scale">
+      <div className="scale">
         <Bar days={days} ratio={ratio} label={`${percent} % de la semaine écoulés`}/>
-        <div className="letters" style={{ gridTemplateColumns: `repeat(${days}, minmax(0, 1fr))` }} aria-hidden="true">
+        <div className="legend letters" style={{ gridTemplateColumns: `repeat(${days}, minmax(0, 1fr))` }} aria-hidden="true">
           {LETTERS.slice(0, days).map((letter, day) => <span key={day}>{letter}</span>)}
         </div>
       </div>

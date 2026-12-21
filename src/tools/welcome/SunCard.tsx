@@ -1,9 +1,12 @@
-import { formatSigned } from '../../shared/format.ts'
+import { formatNumber, formatSigned } from '../../shared/format.ts'
 import Percent from '../../shared/Percent.tsx'
 import { DAY_MS, delay, MILESTONE_NAMES, milestonesBetween, OBLIQUITY, solarDeclination, startOfDay, YEAR_MS }
   from '../declination/sun.ts'
 
 const weekdayDate = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+
+// Bornes de la jauge : la déclinaison maximale, au sud puis au nord de l'équateur
+const LIMIT = `${formatNumber(OBLIQUITY, 2)}°`
 
 const capitalize = (text: string): string => text[0].toUpperCase() + text.slice(1)
 
@@ -26,12 +29,15 @@ const SunCard = ({ now }: Props) => {
     <section className="card sun-card" aria-labelledby="welcome-sun">
       <div className="card-head">
         <h2 className="card-title" id="welcome-sun">Déclinaison solaire</h2>
+        <p className="date">{weekdayDate.format(now)}</p>
       </div>
-      <p className="date">{weekdayDate.format(now)}</p>
       <p className="reading" aria-hidden="true"><Percent value={signed}/></p>
-      <div className="meter" role="meter" aria-label="Déclinaison solaire" aria-valuemin={-100} aria-valuemax={100}
-           aria-valuenow={Math.round(value)} aria-valuetext={`${signed} %`}>
-        <div className="meter-fill" style={{ left: `${50 + Math.min(0, value) / 2}%`, width: `${Math.abs(value) / 2}%` }}/>
+      <div className="scale">
+        <div className="meter" role="meter" aria-label="Déclinaison solaire" aria-valuemin={-100} aria-valuemax={100}
+             aria-valuenow={Math.round(value)} aria-valuetext={`${signed} %`}>
+          <div className="meter-fill" style={{ left: `${50 + Math.min(0, value) / 2}%`, width: `${Math.abs(value) / 2}%` }}/>
+        </div>
+        <div className="legend" aria-hidden="true"><span>−{LIMIT}</span><span>0°</span><span>+{LIMIT}</span></div>
       </div>
       {next && (
         <p className="caption">

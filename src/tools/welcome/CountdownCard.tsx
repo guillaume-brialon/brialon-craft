@@ -22,7 +22,7 @@ const parseMinutes = (value: unknown): number => {
 const CountdownCard = () => {
   const [minutes, setMinutes] = useStored('welcome.countdown', parseMinutes)
   const now = usePeriodicTimestamp(REFRESH_MS)
-  const { ratio, label, at } = countdown(now, minutes)
+  const { ratio, label, at, from } = countdown(now, minutes)
   const [mins, secs] = label.split(':')
 
   return (
@@ -35,8 +35,11 @@ const CountdownCard = () => {
       <p className="reading" role="timer" aria-label={`${label} avant ${at}`}>
         {mins}<span className="colon">:</span>{secs}
       </p>
-      <div className="meter plain" aria-hidden="true">
-        <div className="meter-fill" style={{ left: 0, width: `${ratio * 100}%` }}/>
+      <div className="scale" aria-hidden="true">
+        <div className="meter plain">
+          <div className="meter-fill" style={{ left: 0, width: `${ratio * 100}%` }}/>
+        </div>
+        <div className="legend"><span>{from}</span><span>{at}</span></div>
       </div>
       <p className="caption">{GOALS[minutes]} à {at}</p>
     </section>
