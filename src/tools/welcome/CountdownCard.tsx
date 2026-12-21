@@ -8,9 +8,9 @@ const REFRESH_MS = 200
 
 // Échéance visée, en toutes lettres
 const GOALS: Record<number, string> = {
-  15: 'Jusqu\'au prochain quart d\'heure',
-  30: 'Jusqu\'à la prochaine demi-heure',
-  60: 'Jusqu\'à la prochaine heure pile',
+  15: 'Prochain quart d\'heure',
+  30: 'Prochaine demi-heure',
+  60: 'Prochaine heure pile',
 }
 
 /** Durée lue dans le localStorage : un quart d'heure par défaut */
@@ -38,7 +38,7 @@ const CountdownCard = () => {
       <div className="meter plain" aria-hidden="true">
         <div className="meter-fill" style={{ left: 0, width: `${ratio * 100}%` }}/>
       </div>
-      <p className="caption">{GOALS[minutes]}, à {at}.</p>
+      <p className="caption">{GOALS[minutes]} à {at}</p>
     </section>
   )
 }

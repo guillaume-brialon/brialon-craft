@@ -4,7 +4,8 @@ import { DAY_MS, delay, MILESTONE_NAMES, milestonesBetween, OBLIQUITY, solarDecl
   from '../declination/sun.ts'
 
 const weekdayDate = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
-const dayAndMonth = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
+
+const capitalize = (text: string): string => text[0].toUpperCase() + text.slice(1)
 
 interface Props {
   now: number
@@ -34,8 +35,7 @@ const SunCard = ({ now }: Props) => {
       </div>
       {next && (
         <p className="caption">
-          Prochain repère : {MILESTONE_NAMES[next.quarter]}, le {dayAndMonth.format(next.at)},{' '}
-          {delay(Math.round((startOfDay(next.at) - day) / DAY_MS))}.
+          {capitalize(MILESTONE_NAMES[next.quarter])} {delay(Math.round((startOfDay(next.at) - day) / DAY_MS))}
         </p>
       )}
     </section>

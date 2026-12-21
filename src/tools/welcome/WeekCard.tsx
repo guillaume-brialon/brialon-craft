@@ -25,7 +25,6 @@ const WeekCard = ({ now }: Props) => {
   const ratio = progress(new Date(now), settings)
   const percent = formatTenths(ratio)
   const total = days * awakeHours(settings)
-  const span = `${days === 5 ? 'du lundi au vendredi' : 'du lundi au dimanche'}, de ${WAKE} h à ${SLEEP} h`
 
   return (
     <section className="card week-card" aria-labelledby="welcome-week">
@@ -42,8 +41,8 @@ const WeekCard = ({ now }: Props) => {
       </div>
       <p className="caption">
         {ratio >= 1
-          ? `Semaine terminée : ${total} h sur ${total} h, ${span}.`
-          : `${Math.round(ratio * total)} h écoulées sur ${total} h, ${span}.`}
+          ? `Semaine terminée : ${total} h, de ${WAKE} h à ${SLEEP} h`
+          : `${Math.round(ratio * total)} h écoulées sur ${total} h, de ${WAKE} h à ${SLEEP} h`}
       </p>
     </section>
   )
