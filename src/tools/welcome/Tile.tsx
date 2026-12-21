@@ -1,6 +1,6 @@
 import { useId, useRef, type KeyboardEvent, type MouseEvent } from 'react'
-import { iconFor, type Shortcut } from './shortcuts.ts'
-import TileIcon from './TileIcon.tsx'
+import type { Shortcut } from './shortcuts.ts'
+import ShortcutIcon from './ShortcutIcon.tsx'
 
 interface Props {
   shortcut: Shortcut
@@ -39,7 +39,7 @@ const Tile = ({ shortcut, menuOpen, newTab, onToggleMenu, onCloseMenu, onEdit, o
   return (
     <li className="tile-cell" onKeyDown={keyDown}>
       <a className="tile" href={shortcut.url} target={newTab ? '_blank' : undefined}>
-        <TileIcon src={iconFor(shortcut)}/>
+        <ShortcutIcon icon={shortcut.icon} url={shortcut.url}/>
         <span className="tile-name">{shortcut.name}</span>
       </a>
       <button ref={more} type="button" className="more" aria-label={`Options du raccourci ${shortcut.name}`}

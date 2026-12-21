@@ -4,7 +4,7 @@ export interface Shortcut {
   name: string
   /** Adresse complète, avec son protocole */
   url: string
-  /** Adresse d'une image choisie, vide pour reprendre le favicon du site */
+  /** Adresse d'une image choisie, vide pour reprendre l'icône du site */
   icon: string
 }
 
@@ -31,17 +31,18 @@ export const hostName = (url: string): string => {
   }
 }
 
-/** Favicon par défaut d'une adresse web : /favicon.ico à la racine du site, vide si l'adresse n'en a pas */
-export const faviconFor = (address: string): string => {
+/** Origine d'une adresse web (« https://www.youtube.com »), vide si l'adresse n'est pas celle d'un site */
+export const siteOf = (address: string): string => {
   try {
     const url = new URL(withProtocol(address))
-    return /^https?:$/.test(url.protocol) && url.hostname.includes('.') ? `${url.origin}/favicon.ico` : ''
+    return /^https?:$/.test(url.protocol) && url.hostname.includes('.') ? url.origin : ''
   } catch {
     return ''
   }
 }
 
-/** Image d'un raccourci : celle choisie, le favicon de son site sinon */
-export const iconFor = (shortcut: Shortcut): string => {
-  return shortcut.icon || faviconFor(shortcut.url)
+/** Favicon par défaut d'une adresse web : /favicon.ico à la racine du site, vide si l'adresse n'en a pas */
+export const faviconFor = (address: string): string => {
+  const site = siteOf(address)
+  return site && `${site}/favicon.ico`
 }

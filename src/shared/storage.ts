@@ -15,6 +15,19 @@ const readRaw = (key: string): string | null => {
   }
 }
 
+/** Chaîne brute décodée puis lue par `parse`, qui reçoit undefined si elle est absente ou n'est pas du JSON */
+const parseRaw = <T>(raw: string | null, parse: (value: unknown) => T): T => {
+  if (raw === null) return parse(undefined)
+  try {
+    return parse(JSON.parse(raw))
+  } catch {
+    return parse(undefined)
+  }
+}
+
+/** Valeur d'une clé lue hors d'un composant, par `parse` comme pour useStored */
+export const readStored = <T>(key: string, parse: (value: unknown) => T): T => parseRaw(readRaw(key), parse)
+
 /** Enregistre une valeur en JSON ; sans stockage possible (navigation privée stricte), elle n'est pas gardée */
 export const writeStored = (key: string, value: unknown) => {
   try {
@@ -42,13 +55,6 @@ const subscribe = (notify: () => void) => {
 export const useStored = <T>(key: string, parse: (value: unknown) => T): [T, (value: T) => void] => {
   // La chaîne brute sert d'instantané : stable tant qu'elle ne change pas, sans cache à tenir
   const raw = useSyncExternalStore(subscribe, () => readRaw(key))
-  const value = useMemo(() => {
-    if (raw === null) return parse(undefined)
-    try {
-      return parse(JSON.parse(raw))
-    } catch {
-      return parse(undefined)
-    }
-  }, [raw, parse])
+  const value = useMemo(() => parseRaw(raw, parse), [raw, parse])
   return [value, (next: T) => writeStored(key, next)]
 }

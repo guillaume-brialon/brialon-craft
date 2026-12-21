@@ -1,20 +1,21 @@
 import { useState } from 'react'
 
 interface Props {
-  /** Adresse de l'image, vide s'il n'y en a pas */
-  src: string
+  /** Adresses d'image par ordre de préférence, vides ignorées : la suivante est essayée si une image ne charge pas */
+  sources: string[]
 }
 
-/** Case de l'icône d'un raccourci : l'image, ou un globe si elle manque ou ne charge pas */
-const TileIcon = ({ src }: Props) => {
-  // Dernière image en échec : une autre adresse est de nouveau essayée
-  const [failed, setFailed] = useState<string | null>(null)
-  const shown = src && src !== failed
+/** Case de l'icône d'un raccourci : la première image qui charge, ou un globe si aucune ne charge */
+const TileIcon = ({ sources }: Props) => {
+  // Images en échec : une autre adresse est de nouveau essayée
+  const [failed, setFailed] = useState<string[]>([])
+  const src = sources.find(source => source && !failed.includes(source))
 
   return (
     <span className="tile-icon" aria-hidden="true">
-      {shown ? (
-        <img src={src} alt="" width="32" height="32" referrerPolicy="no-referrer" onError={() => setFailed(src)}/>
+      {src ? (
+        <img key={src} src={src} alt="" width="32" height="32" referrerPolicy="no-referrer"
+             onError={() => setFailed(list => [...list, src])}/>
       ) : (
         <svg className="globe" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="9"/>
