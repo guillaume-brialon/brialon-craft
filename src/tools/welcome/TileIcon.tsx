@@ -14,7 +14,7 @@ const TileIcon = ({ sources }: Props) => {
   return (
     <span className="tile-icon" aria-hidden="true">
       {src ? (
-        <img key={src} src={src} alt="" width="71" height="71" referrerPolicy="no-referrer"
+        <img key={src} src={src} alt="" width="40" height="40" referrerPolicy="no-referrer"
              onError={() => setFailed(list => [...list, src])}/>
       ) : (
         <svg className="globe" viewBox="0 0 24 24">
