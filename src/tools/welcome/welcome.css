@@ -100,14 +100,15 @@
 .welcome .tile-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 
 /* Bouton « … » : visible au survol, au clavier et tant que son menu est ouvert ; sans fond ni contour, ses points
-   clairs ressortent sur le fond sombre */
+   clairs ressortent sur le fond sombre. Il a la largeur de la marge entre l'icône (40 px, centrée) et le bord du
+   raccourci : ses points sont à égale distance des deux, quel que soit le nombre de colonnes. */
 .welcome .more {
   position: absolute;
-  top: 4px;
-  right: 8px;
+  top: 0;
+  right: 0;
   z-index: 2;
-  width: 32px;
-  height: 32px;
+  width: calc(50% - 20px);
+  height: 24px;
   display: grid;
   place-items: center;
   padding: 0;
@@ -126,12 +127,18 @@
 /* Sur un écran tactile, sans survol, le bouton reste visible */
 @media (hover: none) {
   .welcome .more { opacity: 1; }
+  /* Au doigt, la zone sensible déborde du bouton, étroit sur un téléphone */
+  .welcome .more::after { content: ""; position: absolute; inset: -6px -4px -8px -8px; }
 }
+
+/* Raccourci déplacé : son fond marque la place qu'il prendra */
+.welcome .tile-cell.dragged .tile { background: var(--brand-wash); }
+.welcome .tile-cell.dragged .more { opacity: 0; }
 
 .welcome .menu {
   position: absolute;
-  top: 40px;
-  right: 8px;
+  top: 28px;
+  right: 4px;
   z-index: 20;
   min-width: 150px;
   display: flex;

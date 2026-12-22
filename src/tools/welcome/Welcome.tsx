@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ToolProps } from '../registry.ts'
 import { usePeriodicTimestamp } from '../../shared/clock.ts'
 import { useStored } from '../../shared/storage.ts'
-import { parseShortcuts, type Shortcut } from './shortcuts.ts'
+import { moved, parseShortcuts, type Shortcut } from './shortcuts.ts'
 import Shortcuts from './Shortcuts.tsx'
 import Editor from './Editor.tsx'
 import WeekCard from './WeekCard.tsx'
@@ -51,7 +51,8 @@ const Welcome = ({ standalone }: ToolProps) => {
           <CountdownCard/>
         </div>
         <Shortcuts shortcuts={shortcuts} menu={menu} newTab={!standalone} onMenu={setMenu} onEdit={edit}
-                   onRemove={remove} onAdd={() => edit(shortcuts.length)}/>
+                   onRemove={remove} onMove={(from, to) => setShortcuts(moved(shortcuts, from, to))}
+                   onAdd={() => edit(shortcuts.length)}/>
       </div>
       {editing !== null && (
         <Editor shortcut={shortcuts[editing]} onSave={save} onCancel={() => setEditing(null)}/>

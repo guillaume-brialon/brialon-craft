@@ -16,6 +16,11 @@ export const parseShortcuts = (value: unknown): Shortcut[] => {
   ))
 }
 
+/** Copie de la liste où l'élément de rang `from` est déplacé au rang `to` */
+export const moved = <T>(list: T[], from: number, to: number): T[] => (
+  list.toSpliced(from, 1).toSpliced(to, 0, list[from])
+)
+
 /** Adresse complétée par https:// si elle n'a pas de protocole : « example.com » devient « https://example.com » */
 export const withProtocol = (address: string): string => {
   if (!address) return ''

@@ -1,4 +1,4 @@
-import { useId, useRef, type KeyboardEvent, type MouseEvent } from 'react'
+import { useId, useRef, type DragEvent, type KeyboardEvent, type MouseEvent } from 'react'
 import type { Shortcut } from './shortcuts.ts'
 import ShortcutIcon from './ShortcutIcon.tsx'
 
@@ -7,14 +7,24 @@ interface Props {
   menuOpen: boolean
   /** Ouvre le lien dans un nouvel onglet */
   newTab: boolean
+  /** Rang affiché, différent du rang dans la liste pendant un déplacement */
+  position: number
+  dragged: boolean
+  onDragStart: () => void
+  /** Un raccourci déplacé arrive sur celui-ci */
+  onDragEnter: () => void
+  onDragEnd: () => void
   onToggleMenu: () => void
   onCloseMenu: () => void
   onEdit: () => void
   onRemove: () => void
 }
 
-/** Raccourci : son lien, et le bouton « … » qui ouvre le menu Modifier / Supprimer */
-const Tile = ({ shortcut, menuOpen, newTab, onToggleMenu, onCloseMenu, onEdit, onRemove }: Props) => {
+/** Raccourci : son lien, à glisser pour le déplacer, et le bouton « … » qui ouvre le menu Modifier / Supprimer */
+const Tile = ({
+  shortcut, menuOpen, newTab, position, dragged,
+  onDragStart, onDragEnter, onDragEnd, onToggleMenu, onCloseMenu, onEdit, onRemove,
+}: Props) => {
   const menuId = useId()
   const more = useRef<HTMLButtonElement>(null)
 
@@ -36,9 +46,25 @@ const Tile = ({ shortcut, menuOpen, newTab, onToggleMenu, onCloseMenu, onEdit, o
     onEdit()
   }
 
+  const dragStart = (event: DragEvent<HTMLAnchorElement>) => {
+    const link = event.currentTarget
+    const box = link.getBoundingClientRect()
+    const data = event.dataTransfer
+    // Le lien reste aussi déposable ailleurs, dans la barre personnelle par exemple
+    data.effectAllowed = 'all'
+    data.setData('text/uri-list', shortcut.url)
+    data.setData('text/plain', shortcut.url)
+    data.setDragImage(link, event.clientX - box.left, event.clientY - box.top)
+    // Le focus pris au clic resterait à l'ancienne place du raccourci, qui paraîtrait survolée
+    link.blur()
+    onDragStart()
+  }
+
   return (
-    <li className="tile-cell" onKeyDown={keyDown}>
-      <a className="tile" href={shortcut.url} target={newTab ? '_blank' : undefined}>
+    <li className={dragged ? 'tile-cell dragged' : 'tile-cell'} style={{ order: position }} onKeyDown={keyDown}
+        onDragEnter={onDragEnter}>
+      <a className="tile" href={shortcut.url} target={newTab ? '_blank' : undefined} onDragStart={dragStart}
+         onDragEnd={onDragEnd}>
         <ShortcutIcon icon={shortcut.icon} url={shortcut.url}/>
         <span className="tile-name">{shortcut.name}</span>
       </a>
